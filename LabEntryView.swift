@@ -1,12 +1,16 @@
 import SwiftUI
 
 struct LabEntryView: View {
-    @EnvironmentObject var labStore: LabStore
+    @EnvironmentObject private var labStore: LabStore
     @Environment(\.dismiss) private var dismiss
     
     @State private var selectedType: LabResult.LabType = .apoB
     @State private var valueText = ""
-    @State private var date = Date()
+    @State private var selectedDate = Date()
+    
+    private var isValid: Bool {
+        Double(valueText.replacingOccurrences(of: ",", with: ".")) != nil
+    }
     
     var body: some View {
         NavigationStack {
@@ -20,15 +24,16 @@ struct LabEntryView: View {
                 HStack {
                     TextField("Value", text: $valueText)
                         .keyboardType(.decimalPad)
+                        .textFieldStyle(.roundedBorder)
                     Text(selectedType.defaultUnit)
                         .foregroundStyle(.secondary)
                 }
                 
-                DatePicker("Date", selection: $date, displayedComponents: .date)
+                DatePicker("Date Collected", selection: $selectedDate, displayedComponents: .date)
                 
                 Section {
-                    Text(selectedType.typicalRange)
-                        .font(.caption)
+                    Text(selectedType.idealDescription)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -36,23 +41,24 @@ struct LabEntryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }
-                        .disabled(Double(valueText) == nil)
+                        .disabled(!isValid)
                 }
             }
         }
     }
     
     private func save() {
-        guard let value = Double(valueText) else { return }
+        let normalized = valueText.replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(normalized) else { return }
+        
         let result = LabResult(
             type: selectedType,
             value: value,
-            unit: selectedType.defaultUnit,
-            date: date
+            date: selectedDate
         )
         labStore.add(result)
         dismiss()

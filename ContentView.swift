@@ -1,13 +1,13 @@
 import SwiftUI
 
 struct ContentView: View {
-    @EnvironmentObject var healthManager: HealthKitManager
-    @EnvironmentObject var labStore: LabStore
+    @EnvironmentObject private var healthManager: HealthKitManager
     
     var body: some View {
         NavigationStack {
             DashboardView()
                 .navigationTitle("LabToDaily")
+                .navigationBarTitleDisplayMode(.large)
         }
         .task {
             await healthManager.requestAuthorization()

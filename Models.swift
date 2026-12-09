@@ -1,11 +1,19 @@
 import Foundation
 
-struct LabResult: Identifiable, Codable, Equatable {
-    var id = UUID()
-    var type: LabType
-    var value: Double
-    var unit: String
-    var date: Date
+struct LabResult: Identifiable, Codable, Equatable, Hashable {
+    let id: UUID
+    let type: LabType
+    let value: Double
+    let unit: String
+    let date: Date
+    
+    init(id: UUID = UUID(), type: LabType, value: Double, unit: String? = nil, date: Date = Date()) {
+        self.id = id
+        self.type = type
+        self.value = value
+        self.unit = unit ?? type.defaultUnit
+        self.date = date
+    }
     
     enum LabType: String, Codable, CaseIterable, Identifiable {
         case apoB = "ApoB"
@@ -21,32 +29,31 @@ struct LabResult: Identifiable, Codable, Equatable {
         
         var defaultUnit: String {
             switch self {
-            case .apoB: return "mg/dL"
+            case .apoB, .ldl, .hdl, .triglycerides, .fastingGlucose: return "mg/dL"
             case .hba1c: return "%"
             case .hsCRP: return "mg/L"
             case .vitaminD: return "ng/mL"
-            case .ldl, .hdl, .triglycerides, .fastingGlucose: return "mg/dL"
             }
         }
         
-        var typicalRange: String {
+        var idealDescription: String {
             switch self {
-            case .apoB: return "Ideal < 80"
-            case .hba1c: return "Ideal < 5.7"
-            case .hsCRP: return "Ideal < 1.0"
-            case .vitaminD: return "Ideal 40–60"
-            case .ldl: return "Ideal < 100"
-            case .hdl: return "Ideal > 60"
-            case .triglycerides: return "Ideal < 150"
-            case .fastingGlucose: return "Ideal < 100"
+            case .apoB: return "Ideal < 80 mg/dL"
+            case .hba1c: return "Ideal < 5.7%"
+            case .hsCRP: return "Ideal < 1.0 mg/L"
+            case .vitaminD: return "Ideal 40–60 ng/mL"
+            case .ldl: return "Ideal < 100 mg/dL"
+            case .hdl: return "Ideal > 60 mg/dL"
+            case .triglycerides: return "Ideal < 150 mg/dL"
+            case .fastingGlucose: return "Ideal < 100 mg/dL"
             }
         }
     }
 }
 
-struct DailyRecommendation: Identifiable {
+struct DailyRecommendation: Identifiable, Equatable {
     let id = UUID()
     let title: String
     let detail: String
-    let priority: Int // lower = higher priority
+    let priority: Int
 }
